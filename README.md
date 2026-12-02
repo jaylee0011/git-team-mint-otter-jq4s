@@ -1,2 +1,3 @@
-# git-team-mint-otter-jq4s
-DrillCheck Sprint 10 team repository practice (cohort)
+# git-team-blue-otter-k7m2
+
+우리 반 팀 저장소입니다. `CONTRIBUTING.md`를 읽고 PR을 보내 보세요.
