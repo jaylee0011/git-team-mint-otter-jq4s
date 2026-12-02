@@ -1,0 +1,38 @@
+name: DrillCheck
+on:
+  pull_request:
+    branches: [main]
+jobs:
+  members:
+    name: DrillCheck/members
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check member file
+        env:
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess, sys
+          author = os.environ["PR_AUTHOR"].lower()
+          expected = f"members/{author}.md"
+          changed = subprocess.check_output(["git", "diff", "--name-only", "origin/main...HEAD"], text=True).splitlines()
+          errors = []
+          if changed != [expected]:
+              errors.append(f"Expected only '{expected}' to change, got: {changed}")
+          if os.path.exists(expected):
+              txt = open(expected, encoding="utf-8").read()
+              for label in ("이름", "역할", "한마디"):
+                  pat = re.compile(rf"^(?:[-*]s*)?{label}s*[:：]s*(.+)$")
+                  ok = any((m := pat.match(l.strip())) and m.group(1).strip() for l in txt.splitlines())
+                  if not ok:
+                      errors.append(f"Missing or empty field: {label}:")
+          else:
+              errors.append(f"File not found: {expected}")
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print(f"PASS: {expected}")
+          PY
